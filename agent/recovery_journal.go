@@ -107,8 +107,7 @@ func (j *recoveryJournal) openIndex() error {
 	if err = f.Close(); err != nil {
 		return err
 	}
-	u := url.URL{Scheme: "file", Path: path}
-	db, err := sql.Open("sqlite", u.String()+"?_pragma=busy_timeout(1000)")
+	db, err := sql.Open("sqlite", recoveryIndexDSN(path))
 	if err != nil {
 		return err
 	}
@@ -135,6 +134,16 @@ func (j *recoveryJournal) openIndex() error {
 		}
 	}
 	return nil
+}
+
+func recoveryIndexDSN(path string) string {
+	// SQLite treats file:E:\\... as a URI with E: as its authority. The
+	// driver accepts Windows paths directly and still applies DSN pragmas.
+	if filepath.VolumeName(path) != "" {
+		return path + "?_pragma=busy_timeout(1000)"
+	}
+	u := url.URL{Scheme: "file", Path: path}
+	return u.String() + "?_pragma=busy_timeout(1000)"
 }
 
 func (j *recoveryJournal) Close() error {
