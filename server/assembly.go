@@ -147,7 +147,7 @@ func wireAgentAugment(pg *db.DB, skillDir string, hostTools func() ([]actool.Cor
 			// so the run's task/session ids ride in on the ctx (agent.RunInfo). Read it
 			// once here — this closure is rebuilt per run, so the captured value always
 			// belongs to this run.
-			extra = append(extra, meterSkillTool(agent.NewVisibleSkillTool(reg), pg, reg, a.Key, runInfo))
+			extra = append(extra, meterSkillTool(reg.Tool(), pg, reg, a.Key, runInfo))
 		}
 
 		// host tools (traffic / orchestration / custom) — added to every agent's base;
@@ -220,10 +220,13 @@ func wireTools(pg *db.DB, domainReg map[string]actool.CoreTool, configRoot ...st
 	if len(configRoot) > 0 {
 		root = configRoot[0]
 	}
+	if err := pg.RetireBuiltinLoading(); err != nil {
+		log.Printf("[tools] 清理已停用的内置加载配置失败: %v", err)
+	}
 	agent.FindingTrafficBindingEnabled = func() bool { return pg.GetBool(settingAgentTrafficBinding, false) }
 	// Seed the built-in domain tools (first-insert only; DO NOTHING preserves edits).
-	// No startup prune: rows we didn't seed are left alone so future user-defined
-	// custom tools (system=false, added via the UI) survive restarts.
+	// Apart from retired loading helpers, rows we didn't seed are left alone so
+	// user-defined custom tools (system=false, added via the UI) survive restarts.
 	for _, s := range agent.BuiltinToolSeeds() {
 		schema, _ := json.Marshal(s.Schema)
 		agents, _ := json.Marshal(s.Agents)
@@ -330,7 +333,17 @@ func wireTools(pg *db.DB, domainReg map[string]actool.CoreTool, configRoot ...st
 				out[i] = &shellMeteredTool{CoreTool: tool, recorder: pg, declarations: rows, agentKey: agentKey, ri: runInfo, configRoot: root}
 			}
 		}
-		out = configureShellToolHelp(out, rows, agentKey, pg.ListTools)
+		// shell hints: user-defined kind="shell" tools are not callable — they are
+		// environment declarations that tell the model which command-line tools are
+		// installed. Collect the ones bound to this agent and append to Bash's description.
+		if note := shellToolNote(rows, agentKey); note != "" {
+			for i, t := range out {
+				if t.Name() == "Bash" {
+					out[i] = agent.DecorateTool(t, t.Description()+note, t.InputSchema())
+					break
+				}
+			}
+		}
 		// interactive shell: gated purely by the agent's interactive_shell flag (like
 		// web_search), NOT by tools-table binding. When on, inject the 5 shell_* tools
 		// and COUPLE the Bash description addendum so it points at shell_open — and never
@@ -346,7 +359,7 @@ func wireTools(pg *db.DB, domainReg map[string]actool.CoreTool, configRoot ...st
 				}
 			}
 		}
-		return configureBuiltinLoading(ctx, pg, agentKey, out, rows)
+		return out, nil
 	}
 }
 

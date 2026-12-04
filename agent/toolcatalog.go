@@ -76,8 +76,7 @@ func BuiltinToolSeeds() []ToolSeed {
 		}
 	}
 
-	search := newBuiltinSearch(nil)
-	out := []ToolSeed{{Key: BuiltinSearchName, Desc: search.Description(), Schema: search.InputSchema(), Agents: order}}
+	out := make([]ToolSeed, 0, len(keys))
 	for _, k := range keys {
 		a := m[k]
 		agents := a.agents

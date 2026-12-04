@@ -27,6 +27,11 @@ func losslessFixture() string {
 	b.WriteString("tail without newline")
 	return b.String()
 }
+
+func documentationCall(id, name, input string) llm.Message {
+	return llm.Message{Role: llm.RoleAssistant, Content: []llm.ContentBlock{{Type: llm.BlockToolUse, ID: id, Name: name, Input: json.RawMessage(input)}}}
+}
+
 func TestLosslessHistoryRoundtripAndFallback(t *testing.T) {
 	original := losslessFixture()
 	encoded := compactExecutionLog(original)
