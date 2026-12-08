@@ -6,7 +6,7 @@ import (
 )
 
 // TestCustomToolCRUD exercises create/list/update/delete of a user-defined tool
-// (system=false) with kind/exec/deferred. Skips when no Postgres is configured.
+// (system=false) with kind/exec. Skips when no Postgres is configured.
 func TestCustomToolCRUD(t *testing.T) {
 	d, err := Open(testDSN(t))
 	if err != nil {
@@ -25,7 +25,6 @@ func TestCustomToolCRUD(t *testing.T) {
 		Enabled:     true,
 		Kind:        "script",
 		Exec:        json.RawMessage(`{"code":"print(1)"}`),
-		Deferred:    true,
 	}
 	if err := d.CreateCustomTool(in); err != nil {
 		t.Fatalf("create: %v", err)
@@ -36,7 +35,7 @@ func TestCustomToolCRUD(t *testing.T) {
 	if err != nil || got == nil {
 		t.Fatalf("get after create: %v (nil=%v)", err, got == nil)
 	}
-	if got.System || got.Kind != "script" || !got.Deferred || len(got.Agents) != 1 {
+	if got.System || got.Kind != "script" || len(got.Agents) != 1 {
 		t.Fatalf("unexpected row: %+v", got)
 	}
 
@@ -63,12 +62,11 @@ func TestCustomToolCRUD(t *testing.T) {
 	in.Exec = json.RawMessage(`{"command":"echo hi"}`)
 	in.Enabled = false
 	in.Agents = []string{"worker", "planner"}
-	in.Deferred = false
 	if err := d.UpdateCustomTool(in); err != nil {
 		t.Fatalf("update: %v", err)
 	}
 	got2, _ := d.GetTool(key)
-	if got2.Kind != "command" || got2.Enabled || got2.Deferred || len(got2.Agents) != 2 {
+	if got2.Kind != "command" || got2.Enabled || len(got2.Agents) != 2 {
 		t.Fatalf("update not applied: %+v", got2)
 	}
 

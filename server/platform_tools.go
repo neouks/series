@@ -172,7 +172,6 @@ type customToolToolInput struct {
 	Exec        json.RawMessage `json:"exec"`
 	Schema      json.RawMessage `json:"schema"`
 	Agents      []string        `json:"agents"`
-	Deferred    bool            `json:"deferred"`
 	Enabled     *bool           `json:"enabled"`
 	Executable  string          `json:"executable"`
 	Directory   string          `json:"directory"`
@@ -188,7 +187,6 @@ func customToolSchema(keyDesc string) map[string]any {
 		"exec":        map[string]any{"type": "object", "description": "执行规格(shell 类型不需要): command→{command}; script→{code}; http→{method,url,headers,body,proxy,use_recording_proxy}"},
 		"schema":      map[string]any{"type": "object", "description": "参数 JSON-Schema(shell/command/script 可留空; http 必填且需含 properties)"},
 		"agents":      map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "绑定的 agent key(可选)"},
-		"deferred":    map[string]any{"type": "boolean", "description": "是否延迟(shell 类型无效；仅 command/script/http 的不常用工具才开)"},
 		"enabled":     map[string]any{"type": "boolean", "description": "是否启用(默认 true)"},
 		"executable":  strParam("实际可执行文件名或绝对路径，仅kind=shell有效；用于检测和Bash请求归属统计。留空使用key，文件名与key不同时必须填写，不含参数"),
 		"directory":   strParam("工具所在目录，仅kind=shell有效；用于可用性检测、命令归属统计及环境提示，不改变工作目录或持久PATH"),
@@ -204,7 +202,7 @@ func toDBTool(a customToolToolInput) *db.Tool {
 	}
 	return &db.Tool{
 		Key: a.Key, Description: a.Description, Schema: a.Schema, Agents: a.Agents,
-		Enabled: enabled, Kind: a.Kind, Exec: a.Exec, Deferred: a.Deferred,
+		Enabled: enabled, Kind: a.Kind, Exec: a.Exec,
 		Executable: a.Executable, Directory: a.Directory, UsageHelp: a.UsageHelp, WhenToUse: a.WhenToUse,
 	}
 }

@@ -40,7 +40,6 @@ type customToolReq struct {
 	Enabled     bool            `json:"enabled"`
 	Kind        string          `json:"kind"` // shell | command | script | http
 	Exec        json.RawMessage `json:"exec"`
-	Deferred    bool            `json:"deferred"`
 	Executable  string          `json:"executable"`
 	Directory   string          `json:"directory"`
 	UsageHelp   string          `json:"usage_help"`
@@ -82,7 +81,7 @@ func (s *Server) pgCreateCustomTool(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := pg.CreateCustomTool(&db.Tool{
 		Key: req.Key, Description: req.Description, Schema: req.Schema, Agents: req.Agents,
-		Enabled: req.Enabled, Kind: req.Kind, Exec: req.Exec, Deferred: req.Deferred,
+		Enabled: req.Enabled, Kind: req.Kind, Exec: req.Exec,
 		Executable: req.Executable, Directory: req.Directory, UsageHelp: req.UsageHelp, WhenToUse: req.WhenToUse,
 	}); err != nil {
 		writeErr(w, 500, err.Error())
@@ -125,7 +124,7 @@ func (s *Server) pgUpdateCustomTool(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := pg.UpdateCustomTool(&db.Tool{
 		Key: key, Description: req.Description, Schema: req.Schema, Agents: req.Agents,
-		Enabled: req.Enabled, Kind: req.Kind, Exec: req.Exec, Deferred: req.Deferred,
+		Enabled: req.Enabled, Kind: req.Kind, Exec: req.Exec,
 		Executable: req.Executable, Directory: req.Directory, UsageHelp: req.UsageHelp, WhenToUse: req.WhenToUse,
 	}); err != nil {
 		writeErr(w, 500, err.Error())
@@ -346,7 +345,7 @@ func scriptExecutionDescription(description string) string {
 }
 
 // Preserve the runtime limit after the catalog's editable description/defaults
-// decorate the custom tool. No row or permission is changed; deferred tools
+// decorate the custom tool. No row or permission is changed; custom tools
 // receive the same final contract when their schema becomes visible.
 func decorateCustomTool(t actool.CoreTool, row *db.Tool, schema map[string]any) actool.CoreTool {
 	description := row.Description

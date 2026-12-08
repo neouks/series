@@ -1242,7 +1242,6 @@ CREATE TABLE IF NOT EXISTS tools (
     enabled     BOOLEAN NOT NULL DEFAULT true,
     kind        TEXT    NOT NULL DEFAULT 'builtin',
     exec        JSONB   NOT NULL DEFAULT '{}',
-    deferred    BOOLEAN NOT NULL DEFAULT false,
     directory   TEXT    NOT NULL DEFAULT '',
     usage_help  TEXT    NOT NULL DEFAULT '',
     when_to_use TEXT    NOT NULL DEFAULT '',
@@ -1251,6 +1250,7 @@ CREATE TABLE IF NOT EXISTS tools (
 ALTER TABLE tools ADD COLUMN IF NOT EXISTS directory   TEXT NOT NULL DEFAULT '';
 ALTER TABLE tools ADD COLUMN IF NOT EXISTS usage_help  TEXT NOT NULL DEFAULT '';
 ALTER TABLE tools ADD COLUMN IF NOT EXISTS when_to_use TEXT NOT NULL DEFAULT '';
+ALTER TABLE tools DROP COLUMN IF EXISTS deferred;
 DROP TRIGGER IF EXISTS trg_tools_upd ON tools;
 CREATE TRIGGER trg_tools_upd BEFORE UPDATE ON tools
     FOR EACH ROW EXECUTE FUNCTION set_updated_at();

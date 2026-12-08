@@ -3486,7 +3486,6 @@ export const tools: Tool[] = [
     enabled: true,
     kind: "shell",
     exec: {},
-    deferred: false,
     directory: "/usr/local/bin",
     usage_help: "nmap [options] target",
     when_to_use: "需要探测目标开放端口和服务时",

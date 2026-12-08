@@ -1294,7 +1294,7 @@ func (s *Server) fsCreateSkill(w http.ResponseWriter, r *http.Request) {
 	if body.Compatibility != "" {
 		fmt.Fprintf(&sb, "compatibility: %s\n", body.Compatibility)
 	}
-	// mcps: MCP servers this skill unlocks on load (skill-gated deferred tools).
+	// mcps: MCP servers that become visible with this skill's agent binding.
 	if mcps := cleanStrs(body.MCPs); len(mcps) > 0 {
 		fmt.Fprintf(&sb, "mcps: %s\n", strings.Join(mcps, ", "))
 	}

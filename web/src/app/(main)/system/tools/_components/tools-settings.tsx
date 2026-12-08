@@ -311,11 +311,6 @@ function ToolGridCard({ tool, onClick }: { tool: Tool; onClick: () => void }) {
             自定义·{tool.kind}
           </Badge>
         )}
-        {tool.deferred && (
-          <Badge variant="outline" className="px-1.5 py-0 text-[10px]">
-            deferred
-          </Badge>
-        )}
         {!tool.enabled && (
           <Badge variant="outline" className="text-destructive px-1.5 py-0 text-[10px]">
             已停用
@@ -574,7 +569,6 @@ function CustomToolDialog({
   });
   const [schemaText, setSchemaText] = React.useState("");
   const [bound, setBound] = React.useState<string[]>([]);
-  const [deferred, setDeferred] = React.useState(false);
   const [enabled, setEnabled] = React.useState(true);
   const [saving, setSaving] = React.useState(false);
   const [paramsText, setParamsText] = React.useState("");
@@ -588,7 +582,7 @@ function CustomToolDialog({
   // (re)load form state when opening.
   const [draftVersion, resetDraft] = React.useReducer((n: number) => n + 1, 0);
   useSettingsDraft(
-    { key, description, kind, executable, directory, usageHelp, whenToUse, ex, schemaText, bound, deferred, enabled },
+    { key, description, kind, executable, directory, usageHelp, whenToUse, ex, schemaText, bound, enabled },
     draftVersion,
     !!edit,
   );
@@ -622,7 +616,6 @@ function CustomToolDialog({
       });
       setSchemaText("");
       setBound([]);
-      setDeferred(false);
       setEnabled(true);
       return;
     }
@@ -648,7 +641,6 @@ function CustomToolDialog({
     });
     setSchemaText(t.schema && Object.keys(t.schema).length ? JSON.stringify(t.schema, null, 2) : "");
     setBound(t.agents ?? []);
-    setDeferred(!!t.deferred);
     setEnabled(t.enabled);
   }, [edit]);
 
@@ -729,7 +721,6 @@ function CustomToolDialog({
       enabled,
       kind,
       exec: buildExec(),
-      deferred: isShell ? false : deferred,
       executable: isShell ? executable.trim() : "",
       directory: isShell ? directory.trim() : "",
       usage_help: isShell ? usageHelp.trim() : "",
@@ -1040,12 +1031,6 @@ function CustomToolDialog({
             <label htmlFor="custom-tool-enabled" className="flex items-center gap-2 text-sm">
               <Switch id="custom-tool-enabled" checked={enabled} onCheckedChange={setEnabled} /> 启用
             </label>
-            {kind !== "shell" && (
-              <label htmlFor="custom-tool-deferred" className="flex items-center gap-2 text-sm">
-                <Switch id="custom-tool-deferred" checked={deferred} onCheckedChange={setDeferred} />{" "}
-                deferred（大量不常用工具才开）
-              </label>
-            )}
           </div>
 
           <FieldGroup className="gap-3 rounded-md border p-3">

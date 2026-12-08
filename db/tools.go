@@ -18,9 +18,8 @@ type Tool struct {
 	Schema      json.RawMessage `json:"schema"`
 	Agents      []string        `json:"agents"`
 	Enabled     bool            `json:"enabled"`
-	Kind        string          `json:"kind"`     // builtin | shell | command | script | http
-	Exec        json.RawMessage `json:"exec"`     // 自定义工具执行规格；builtin/shell 为空
-	Deferred    bool            `json:"deferred"` // schema 延迟(走 SearchExtraTools/ExecuteExtraTool)
+	Kind        string          `json:"kind"` // builtin | shell | command | script | http
+	Exec        json.RawMessage `json:"exec"` // 自定义工具执行规格；builtin/shell 为空
 	Executable  string          `json:"executable"`
 	Directory   string          `json:"directory"`
 	UsageHelp   string          `json:"usage_help"`
@@ -28,7 +27,7 @@ type Tool struct {
 	Calls       int             `json:"calls"` // runtime ledger aggregate; not stored in tools
 }
 
-const toolCols = `key, system, description, schema, agents, enabled, kind, exec, deferred, directory, usage_help, when_to_use, executable`
+const toolCols = `key, system, description, schema, agents, enabled, kind, exec, directory, usage_help, when_to_use, executable`
 
 // RetireBuiltinLoading removes catalog entries left by the removed built-in
 // discovery feature. Custom tools with the same names are not affected.
@@ -132,7 +131,7 @@ func scanTool(rows interface{ Scan(...any) error }) (*Tool, error) {
 	var agents []byte
 	if err := rows.Scan(
 		&t.Key, &t.System, &t.Description, &t.Schema, &agents, &t.Enabled,
-		&t.Kind, &t.Exec, &t.Deferred, &t.Directory, &t.UsageHelp, &t.WhenToUse, &t.Executable,
+		&t.Kind, &t.Exec, &t.Directory, &t.UsageHelp, &t.WhenToUse, &t.Executable,
 	); err != nil {
 		return nil, err
 	}
@@ -193,14 +192,14 @@ func (d *DB) CreateCustomTool(t *Tool) error {
 	}
 	directory, usageHelp, whenToUse := shellMetadata(t)
 	_, err := d.Exec(`
-INSERT INTO tools(key, system, description, schema, agents, enabled, kind, exec, deferred, directory, usage_help, when_to_use, executable)
-VALUES ($1, false, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
-		t.Key, t.Description, schema, agents, t.Enabled, t.Kind, exec, t.Deferred,
+INSERT INTO tools(key, system, description, schema, agents, enabled, kind, exec, directory, usage_help, when_to_use, executable)
+VALUES ($1, false, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+		t.Key, t.Description, schema, agents, t.Enabled, t.Kind, exec,
 		directory, usageHelp, whenToUse, shellExecutable(t))
 	return err
 }
 
-// UpdateCustomTool updates a custom tool's editable fields (kind/exec/deferred +
+// UpdateCustomTool updates a custom tool's editable fields (kind/exec +
 // desc/schema/agents/enabled). Only touches system=false rows.
 func (d *DB) UpdateCustomTool(t *Tool) error {
 	if err := t.ValidateShellCommand(); err != nil {
@@ -220,10 +219,10 @@ func (d *DB) UpdateCustomTool(t *Tool) error {
 	}
 	directory, usageHelp, whenToUse := shellMetadata(t)
 	_, err := d.Exec(`
-UPDATE tools SET description=$2, schema=$3, agents=$4, enabled=$5, kind=$6, exec=$7, deferred=$8,
-                 directory=$9, usage_help=$10, when_to_use=$11, executable=$12
+UPDATE tools SET description=$2, schema=$3, agents=$4, enabled=$5, kind=$6, exec=$7,
+                 directory=$8, usage_help=$9, when_to_use=$10, executable=$11
 WHERE key=$1 AND system=false`,
-		t.Key, t.Description, schema, agents, t.Enabled, t.Kind, exec, t.Deferred,
+		t.Key, t.Description, schema, agents, t.Enabled, t.Kind, exec,
 		directory, usageHelp, whenToUse, shellExecutable(t))
 	return err
 }

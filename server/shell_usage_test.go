@@ -171,7 +171,7 @@ func TestCustomToolDirectAndDeferredUsage(t *testing.T) {
 	for _, kind := range []string{"command", "script", "http"} {
 		key := "usage_probe_" + kind
 		s.m.pg.DeleteCustomTool(key)
-		if err := s.m.pg.CreateCustomTool(&db.Tool{Key: key, Kind: kind, Enabled: true, Deferred: true, Agents: []string{"worker"}, Description: "decorated"}); err != nil {
+		if err := s.m.pg.CreateCustomTool(&db.Tool{Key: key, Kind: kind, Enabled: true, Agents: []string{"worker"}, Description: "decorated"}); err != nil {
 			t.Fatal(err)
 		}
 		defer s.m.pg.DeleteCustomTool(key)

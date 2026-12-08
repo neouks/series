@@ -33,9 +33,8 @@ func jsonResult(v any) (actool.Result, error) {
 
 // hostTools is the runtime host-tool provider fed to ToolAugment: traffic tools
 // (gated by capture) + cross-task orchestration tools + user-defined custom tools.
-// The second return is the names of custom tools flagged `deferred` (schema
-// withheld, routed via SearchExtraTools/ExecuteExtraTool). Per-agent binding still
-// decides who actually sees any of them.
+// The second return remains for compatibility with the assembly hook but is
+// empty: all enabled, bound tools are declared directly.
 //
 //nolint:unused // used as the hostTools provider in wireAgentAugment
 func (s *Server) hostTools() ([]actool.CoreTool, map[string][]string) {
@@ -48,24 +47,7 @@ func (s *Server) hostTools() ([]actool.CoreTool, map[string][]string) {
 		return tools, nil
 	}
 	tools = append(tools, custom...)
-	// deferred custom tools → name -> its bound agent keys. ToolAugment turns a
-	// name into a deferred entry only for agents it's actually bound to (so we don't
-	// advertise a tool the per-agent binding will drop from the callable set).
-	deferred := map[string][]string{}
-	if rows, err := s.m.pg.ListTools(); err == nil {
-		for _, row := range rows {
-			if row.Enabled && row.System && contains(platformToolKeys, row.Key) {
-				deferred[row.Key] = row.Agents
-			}
-		}
-	}
-	rows, _ := s.m.pg.ListCustomTools()
-	for _, t := range rows {
-		if t.Deferred && t.Enabled {
-			deferred[t.Key] = t.Agents
-		}
-	}
-	return tools, deferred
+	return tools, nil
 }
 
 // orchestrationTools returns the cross-task tool set. Bound per-agent via the

@@ -10,8 +10,7 @@ import (
 )
 
 // Fixed fresh-install catalog (no custom/MCP/skills, capture enabled); include
-// evidence/reporter bindings, orchestration, platform and SDK tools. Deferred tools contribute only their name to
-// the advertised catalogue, not their full JSON schema on each request.
+// evidence/reporter bindings, orchestration, platform and SDK tools.
 func TestDefaultContextSurfaceMetrics(t *testing.T) {
 	s := &Server{}
 	type def struct {
@@ -74,31 +73,14 @@ func TestDefaultContextSurfaceMetrics(t *testing.T) {
 			keys = append(keys, k)
 		}
 		sort.Strings(keys)
-		total, initial, nDeferred := 0, 0, 0
-		deferredNames := []string{}
+		total := 0
 		for _, key := range keys {
 			d := defs[key]
 			d.schema = applyContextPolicy(actool.Build(actool.Spec{Name: d.name, Schema: d.schema}), defaultContextAccess(role)).InputSchema()
 			b, _ := json.Marshal(map[string]any{"name": d.name, "description": d.desc, "parameters": d.schema})
 			total += len(b)
-			// This is the code-default policy introduced by this change. The baseline
-			// copy of this test counts platform schemas directly instead.
-			if contains(platformToolKeys, key) {
-				deferredNames = append(deferredNames, key)
-				nDeferred++
-			} else {
-				initial += len(b)
-			}
-		}
-		if nDeferred > 0 {
-			initial += len(actool.RenderDeferredToolsBlock(deferredNames))
-			reg := actool.NewRegistry()
-			for _, tool := range []actool.CoreTool{actool.NewSearchExtraTools(reg, deferredNames), actool.NewExecuteExtraTool(reg, nil)} {
-				b, _ := json.Marshal(map[string]any{"name": tool.Name(), "description": tool.Description(), "parameters": tool.InputSchema()})
-				initial += len(b)
-			}
 		}
 
-		t.Logf("role=%s catalog=%d all_schema_bytes=%d initial_schema_and_deferred_names_bytes=%d deferred=%d", role, len(keys), total, initial, nDeferred)
+		t.Logf("role=%s catalog=%d direct_schema_bytes=%d", role, len(keys), total)
 	}
 }
