@@ -3,7 +3,7 @@ module github.com/neouks/series
 go 1.26.3
 
 require (
-	github.com/Autumn-27/norma v0.4.5-0.20261017151310-bbbb4c607966
+	github.com/Autumn-27/norma v0.4.5-0.20261209013951-96a7088466d2
 	github.com/creack/pty v1.1.24
 	github.com/golang-jwt/jwt/v5 v5.3.1
 	github.com/google/uuid v1.6.0
