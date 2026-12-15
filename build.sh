@@ -8,7 +8,7 @@
 #   SERIES_TARGET_OS=linux             One target OS in single-target mode.
 #   SERIES_TARGET_ARCH=amd64           One target arch in single-target mode.
 #   SERIES_TARGETS=linux/amd64,...     Comma-separated targets for multi-target mode.
-#   SERIES_BUILD_VERSION=v0.3.3        Optional release version for the binary and archive name.
+#   SERIES_BUILD_VERSION=v0.4.0        Optional release version for the binary and archive name.
 #   SERIES_OUTPUT=/path/to/series       Explicit binary path in single-target mode.
 #   SERIES_OUTPUT_DIR=dist             Directory for default binary paths.
 #   SERIES_PACKAGE=1                   Create a zip archive for each target.
@@ -46,7 +46,7 @@ usage() {
 EOF
 }
 
-RELEASE_TARGETS_DEFAULT="linux/amd64,linux/arm64,darwin/amd64,darwin/arm64,windows/amd64"
+RELEASE_TARGETS_DEFAULT="windows/amd64,windows/arm64,darwin/arm64,darwin/amd64,linux/arm64,linux/amd64"
 SERIES_RELEASE="${SERIES_RELEASE:-0}"
 SERIES_COMPRESS="${SERIES_COMPRESS:-off}"
 SERIES_PACKAGE="${SERIES_PACKAGE:-0}"
@@ -91,7 +91,7 @@ command -v go >/dev/null 2>&1 || die "未检测到 Go（项目需要 Go 1.26 或
 
 SERIES_GOSUMDB="${SERIES_GOSUMDB:-sum.golang.org}"
 SERIES_BUILD_VERSION="${SERIES_BUILD_VERSION:-}"
-# Release tags are commonly passed as v0.3.3; keep the binary version consistent.
+# Release tags are commonly passed as v0.4.0; keep the binary version consistent.
 SERIES_BUILD_VERSION="${SERIES_BUILD_VERSION#v}"
 SERIES_OUTPUT_DIR="${SERIES_OUTPUT_DIR:-dist}"
 SERIES_PACKAGE_DIR="${SERIES_PACKAGE_DIR:-$SERIES_OUTPUT_DIR}"
@@ -187,7 +187,7 @@ package_binary() {
   binary="$1"
   goos="$2"
   goarch="$3"
-  package_name="series-${SERIES_BUILD_VERSION:-dev}-${goos}-${goarch}"
+  package_name="series-${SERIES_BUILD_VERSION:-dev}-${goos}_${goarch}"
   package_root="${SERIES_PACKAGE_DIR}/${package_name}"
   archive="${SERIES_PACKAGE_DIR}/${package_name}.zip"
 

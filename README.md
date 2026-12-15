@@ -116,11 +116,11 @@ CGO_ENABLED=0 go build -tags embedui -o series ./cmd/series
 
 ### 方式五：构建跨平台 Release 压缩包
 
-`build.sh` 会先构建并嵌入前端，再使用 Go linker 去除调试信息，并将发布文件压缩为 zip。Release 模式默认生成 Linux amd64/arm64、macOS amd64/arm64 和 Windows amd64 的 zip 包：
+`build.sh` 会先构建并嵌入前端，再使用 Go linker 去除调试信息，并将发布文件压缩为 zip。Release 模式默认生成 Linux、macOS 和 Windows 的 amd64/arm64 六个平台 zip 包，文件名以 `windows_amd64` 等 `系统_架构` 结尾：
 
 ```bash
 ./build.sh --release
-# 产物：dist/series-0.3.3-*.zip
+# 产物：dist/series-0.4.0-windows_amd64.zip 等六个压缩包
 ```
 
 UPX 自解压二进制可能与部分 Linux 内核、虚拟化环境或安全策略不兼容，因此默认不启用。确认目标环境兼容时，可传入 `--upx` 压缩非 macOS 产物。macOS 目标会跳过 UPX，发布包仍可通过 zip 缩小体积。
