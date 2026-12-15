@@ -38,7 +38,7 @@ const configs = {
     label: "同时运行的外部作业",
     defaultConcurrency: 32,
     description:
-      "Bash、Monitor、Grep、交互Shell、自定义command／Python脚本、stdio MCP及Shell检测／测试共用本进程上限。同步命令和脚本最多10分钟、输出32 MiB；Grep与依赖安装共用120秒取消期限。交互Shell输出最多32 MiB，保留256 KiB滚动内容。进程实际退出后释放许可，MCP在连接关闭后释放；该上限不等于操作系统子进程数或RSS限制。",
+      "Bash、Monitor、Grep、交互Shell、自定义command／Python脚本、stdio MCP及Shell检测／测试共用本进程上限；同一任务最多同时运行15个外部作业。同步命令和脚本最多10分钟、输出32 MiB；Grep与依赖安装共用120秒取消期限。交互Shell输出最多32 MiB，保留256 KiB滚动内容。进程实际退出后释放许可，MCP在连接关闭后释放；该上限不等于操作系统子进程数或RSS限制。",
     queueDescription: "等待可取消，最多30秒；调用方更短的期限优先。测试和检测也计入资源占用，不计入Agent工具调用次数。",
   },
 } as const;

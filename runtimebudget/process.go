@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"os/exec"
+	"strings"
 	"sync"
 	"time"
 	"unicode/utf8"
@@ -20,6 +21,7 @@ var processGate, _ = New(Limits{Concurrency: 32, Queue: 256})
 func ProcessGate() *Gate { return processGate }
 
 const ProcessQueueTimeout = 30 * time.Second
+const MaxTaskProcesses = 15
 const MaxProcessOutputBytes = 32 * MiB
 const MaxForegroundProcessTime = 10 * time.Minute
 
@@ -40,12 +42,20 @@ func (*ProcessLimitError) PreventModelReplay() bool { return true }
 // AcquireProcess does not start or detach work. The caller releases after the
 // real executor has stopped. A queue timeout is local pressure, not model quota.
 func AcquireProcess(ctx context.Context, key string) (release func(), queued bool, err error) {
+	return acquireProcess(ctx, ProcessGate(), key)
+}
+
+func acquireProcess(ctx context.Context, gate *Gate, key string) (release func(), queued bool, err error) {
 	if err := ctx.Err(); err != nil {
 		return nil, false, err
 	}
 	waitCtx, cancel := context.WithTimeoutCause(ctx, ProcessQueueTimeout, &ProcessLimitError{Phase: "queue"})
 	defer cancel()
-	p, err := ProcessGate().Reserve(key)
+	keyLimit := 0
+	if strings.HasPrefix(key, "task:") {
+		keyLimit = MaxTaskProcesses
+	}
+	p, err := gate.ReserveWithin(key, keyLimit)
 	if err != nil {
 		return nil, false, err
 	}
